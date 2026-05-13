@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexFlow - Demo Despacho de Abogados · Emporium IA</title>
+  <style>
+    :root{
+      --bg:#f4f2fb;--bg2:#ede8ff;--panel:#ffffff;--ink:#0f0a1e;--muted:#65758b;
+      --line:#e0d9f5;--purple:#6c3bff;--purple2:#a78bfa;--nav:#1a0a2e;--nav2:#2d1b6e;
+      --green:#14b87a;--amber:#f59f00;--red:#ef4444;
+      --shadow:0 18px 48px rgba(20,10,46,.12);--r:22px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--bg),var(--bg2) 50%,#f3fff9);}
+
+    .top-banner{background:linear-gradient(90deg,#1a0a2e,#2d1b6e);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+    .top-banner-left{font-size:.92rem;}
+    .top-banner-left strong{font-weight:800;}
+    .top-banner-right a{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;padding:8px 16px;border-radius:999px;text-decoration:none;font-size:.82rem;font-weight:800;white-space:nowrap;}
+
+    .hero{padding:20px 20px 10px}
+    .hero-shell{max-width:1400px;margin:0 auto;background:linear-gradient(135deg,#1a0a2e,#2d1b6e 55%,#3d2a8a);border-radius:30px;padding:30px;box-shadow:var(--shadow);color:#fff;overflow:hidden;position:relative}
+    .hero-shell:before{content:"";position:absolute;right:-120px;top:-100px;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,.07)}
+    .hero-shell:after{content:"";position:absolute;left:-80px;bottom:-120px;width:260px;height:260px;border-radius:50%;background:rgba(167,139,250,.12)}
+    .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center}
+    .eyebrow{display:inline-flex;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.10);font-size:.85rem;font-weight:800}
+    .hero h1{margin:14px 0 12px;font-size:clamp(2rem,4vw,3.4rem);line-height:1.02}
+    .hero p{margin:0;color:rgba(255,255,255,.82);font-size:clamp(.98rem,1.5vw,1.05rem);max-width:650px;line-height:1.6}
+    .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+    .btn{border:none;border-radius:15px;padding:14px 18px;font-weight:800;cursor:pointer;transition:.2s ease;font-size:1rem;}
+    .btn:hover{transform:translateY(-2px)}
+    .btn:active{transform:translateY(0)}
+    .btn-primary{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;box-shadow:0 12px 26px rgba(108,59,255,.24)}
+    .btn-white{background:#fff;color:#1a0a2e}
+    .btn-ghost{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.2);color:#fff;}
+    .btn-green{background:linear-gradient(135deg,#14b87a,#0fa366);color:#fff;box-shadow:0 8px 20px rgba(20,184,122,.25);}
+    .btn-sm{padding:9px 14px;font-size:.88rem;border-radius:11px;}
+    .btn-danger{background:#fff0f0;color:#c92a2a;border:1px solid #ffd0d0;}
+    .hero-points{display:grid;gap:10px;margin-top:20px}
+    .hero-points div{color:rgba(255,255,255,.9)}
+    .proof{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .proof-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);padding:16px;border-radius:18px}
+    .proof-card strong{display:block;font-size:1.7rem}
+    .proof-card span{color:rgba(255,255,255,.76);font-size:.92rem}
+
+    .wrap{max-width:1400px;margin:0 auto;padding:18px 20px 34px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px;min-width:0}
+    .span-8{grid-column:span 8}.span-4{grid-column:span 4}.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-12{grid-column:span 12}
+    .head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+    .head h2,.head h3{margin:0;font-size:1.08rem}
+    .head p{margin:6px 0 0;color:var(--muted);font-size:.93rem;line-height:1.5}
+
+    .pill{padding:8px 11px;border-radius:999px;font-size:.82rem;font-weight:800;white-space:nowrap}
+    .pill.purple{background:#ede8ff;color:#4c1db5;border:1px solid #d4c9ff}
+    .pill.green{background:#e8fff6;color:#0d8f63;border:1px solid #caf4e3}
+    .pill.amber{background:#fff5db;color:#a16a00;border:1px solid #f8e3a1}
+
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .kpi{border:1px solid var(--line);border-radius:18px;padding:16px;background:linear-gradient(180deg,#fbf9ff,#f5f2ff);transition:.3s;}
+    .kpi strong{display:block;font-size:1.75rem;margin-bottom:4px;transition:.3s;}
+    .kpi span{font-size:.92rem;color:var(--muted)}
+    .kpi.bump strong{color:var(--green);transform:scale(1.1);}
+
+    .subgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+    .services{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .service{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;cursor:pointer;transition:.2s ease}
+    .service:hover{transform:translateY(-1px);background:#faf8ff}
+    .service.active{border-color:#c4b0ff;background:linear-gradient(180deg,#f5f2ff,#ede8ff);box-shadow:0 12px 22px rgba(108,59,255,.10)}
+    .service h4{margin:0 0 8px}
+    .meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
+
+    .days{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:14px}
+    .day{border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px;text-align:center;cursor:pointer;transition:.2s ease;min-width:0}
+    .day small{display:block;color:var(--muted);margin-bottom:4px}
+    .day.active{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border-color:transparent;box-shadow:0 12px 24px rgba(108,59,255,.22)}
+    .day.active small{color:rgba(255,255,255,.84)}
+
+    .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    .slot{padding:12px;border-radius:14px;border:1px solid var(--line);background:#fff;text-align:center;font-weight:800;cursor:pointer;min-width:0;transition:.15s;}
+    .slot.selected{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border-color:transparent}
+    .slot.disabled{background:#f2f5f8;color:#97a7b8;cursor:not-allowed}
+
+    label{display:block;margin:0 0 8px;color:#4f637a;font-size:.92rem}
+    input,select,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);font:inherit;color:var(--ink);background:#fff;outline:none;transition:.15s;}
+    input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 4px rgba(108,59,255,.10)}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+    .full{grid-column:1/-1}
+
+    .summary{background:linear-gradient(180deg,#1a0a2e,#2d1b6e);color:#fff;border-radius:22px;padding:18px;display:grid;gap:12px;}
+    .summary-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;overflow-wrap:anywhere}
+    .summary small{color:rgba(255,255,255,.74)}
+    .progress{height:10px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+    .progress > div{height:100%;width:20%;background:linear-gradient(90deg,#a78bfa,#7c5cfc);transition:width .4s ease;}
+
+    .stack{display:grid;gap:12px}
+    .auto-row,.event,.testimonial,.faq-item{border:1px solid var(--line);border-radius:18px;padding:15px;background:#fff;min-width:0}
+    .auto-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .switch{position:relative;width:52px;height:30px;border-radius:999px;background:#d9e7f2;flex:0 0 auto;cursor:pointer;transition:.2s;}
+    .switch:before{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.12);transition:.2s;}
+    .switch.on{background:#c4b0ff}
+    .switch.on:before{left:26px;background:var(--purple)}
+    .event{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;background:#fbf9ff;transition:.2s;}
+    .event:hover{background:#f5f2ff;}
+    .event-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;}
+    .status{display:inline-flex;padding:6px 10px;border-radius:999px;font-size:.82rem;font-weight:800}
+    .ok{background:#def7ec;color:#167d55}.pending{background:#fff4d6;color:#9c6a00}.urgent{background:#ffe3e3;color:#c92a2a}.cancelled{background:#f3f4f6;color:#6b7280;text-decoration:line-through;}
+    .docs-status{background:#ede8ff;color:#4c1db5;}
+
+    .chat{display:grid;gap:12px;max-height:320px;overflow-y:auto;padding-right:4px;}
+    .chat::-webkit-scrollbar{width:4px;}
+    .chat::-webkit-scrollbar-thumb{background:#d4c9ff;border-radius:4px;}
+    .bubble{padding:12px 14px;border-radius:14px;font-size:.95rem;line-height:1.45;max-width:96%;animation:fadeUp .25s ease;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .bot{background:#fff;border:1px solid var(--line)}.user{background:#ede8ff;margin-left:auto}
+    .typing{display:flex;gap:4px;align-items:center;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;width:fit-content;}
+    .typing span{width:7px;height:7px;background:#c4b0ff;border-radius:50%;animation:bounce .9s infinite;}
+    .typing span:nth-child(2){animation-delay:.15s}
+    .typing span:nth-child(3){animation-delay:.30s}
+    @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+    .chat-input-row{display:flex;gap:8px;margin-top:10px;}
+    .chat-input-row input{flex:1;padding:10px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;outline:none;}
+    .chat-input-row input:focus{border-color:var(--purple);}
+    .chat-input-row button{padding:10px 16px;border-radius:12px;border:none;background:var(--purple);color:#fff;font-weight:800;cursor:pointer;}
+    .chips{display:flex;flex-wrap:wrap;gap:10px}
+    .chip{padding:10px 12px;border-radius:999px;border:1px solid #d4c9ff;background:#fff;color:#4c1db5;font-weight:800;cursor:pointer;transition:.15s;font-size:.88rem;}
+    .chip:hover,.chip.active{background:#ede8ff}
+
+    .testimonials{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .testimonial h4,.faq-item h4{margin:0 0 8px}
+    .testimonial p,.faq-item p{margin:0;color:var(--muted);line-height:1.55;font-size:.94rem}
+    .testimonial strong{display:block;margin-top:12px}
+
+    /* FLOW STEPS */
+    .flow-steps{display:grid;gap:10px;}
+    .flow-step{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;}
+    .flow-num{width:32px;height:32px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;font-weight:900;font-size:.92rem;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+    .flow-arrow{text-align:center;color:var(--purple2);font-size:1.2rem;margin:2px 0;}
+    .flow-step-final{background:linear-gradient(135deg,#1a0a2e,#2d1b6e);border-color:transparent;color:#fff;}
+    .flow-step-final .flow-text{color:rgba(255,255,255,.9);}
+    .flow-step-final strong{color:#fff !important;}
+
+    /* DOC CHECKLIST */
+    .checklist{display:grid;gap:8px;}
+    .check-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:.92rem;cursor:pointer;transition:.15s;}
+    .check-item.checked{background:#f0fff8;border-color:#a8ecd7;}
+    .check-item .check-box{width:20px;height:20px;border-radius:6px;border:2px solid #d0d9e5;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:.15s;}
+    .check-item.checked .check-box{background:#14b87a;border-color:#14b87a;color:#fff;}
+
+    .toast{position:fixed;right:20px;bottom:20px;background:#1a0a2e;color:#fff;padding:14px 18px;border-radius:14px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s ease;max-width:420px;z-index:999;font-size:.95rem;}
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    .modal-overlay{position:fixed;inset:0;background:rgba(10,5,30,.55);backdrop-filter:blur(6px);z-index:900;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:.25s ease;}
+    .modal-overlay.open{opacity:1;pointer-events:all;}
+    .modal{background:#fff;border-radius:26px;box-shadow:0 32px 80px rgba(10,5,30,.22);max-width:520px;width:100%;padding:30px;position:relative;transform:translateY(16px) scale(.98);transition:.25s ease;max-height:90vh;overflow-y:auto;}
+    .modal-overlay.open .modal{transform:translateY(0) scale(1);}
+    .modal-close{position:absolute;top:16px;right:16px;background:#f0f2f8;border:none;border-radius:999px;width:32px;height:32px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+    .modal-close:hover{background:#e0d9f5;}
+
+    .steps{display:grid;gap:12px;margin:16px 0;}
+    .step{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#f8f5ff;opacity:.4;transition:.5s ease;}
+    .step.done{opacity:1;border-color:#a8ecd7;background:#f0fff8;}
+    .step.active{opacity:1;border-color:#c4b0ff;background:#f0edff;}
+    .step-icon{font-size:1.2rem;flex-shrink:0;margin-top:2px;}
+    .step-text{font-size:.93rem;line-height:1.45;}
+    .step-text strong{display:block;margin-bottom:2px;}
+    .step-check{margin-left:auto;flex-shrink:0;font-size:1.1rem;opacity:0;transition:.3s;}
+    .step.done .step-check{opacity:1;}
+
+    .wa-phone{background:#e5ddd5;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.18);max-width:340px;margin:0 auto;}
+    .wa-bar{background:#075e54;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;}
+    .wa-avatar{width:36px;height:36px;border-radius:50%;background:#6c3bff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;}
+    .wa-bar-info{flex:1;}
+    .wa-bar-info strong{display:block;font-size:.92rem;}
+    .wa-bar-info small{font-size:.78rem;opacity:.8;}
+    .wa-msgs{padding:14px 12px;display:grid;gap:8px;min-height:160px;}
+    .wa-msg{background:#fff;border-radius:0 12px 12px 12px;padding:10px 12px;font-size:.9rem;line-height:1.45;max-width:90%;box-shadow:0 1px 2px rgba(0,0,0,.1);}
+    .wa-msg.sent{background:#dcf8c6;border-radius:12px 0 12px 12px;margin-left:auto;}
+    .wa-msg small{display:block;text-align:right;font-size:.75rem;color:#888;margin-top:4px;}
+    .wa-input{background:#f0f0f0;padding:10px 12px;display:flex;align-items:center;gap:8px;}
+    .wa-input-field{flex:1;background:#fff;border-radius:999px;padding:8px 14px;font-size:.88rem;color:#333;}
+    .wa-send{background:#25d366;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;}
+
+    .reschedule-days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;}
+    .r-day{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:.15s;font-size:.88rem;}
+    .r-day small{display:block;color:var(--muted);font-size:.78rem;}
+    .r-day.active{background:var(--purple);color:#fff;border-color:transparent;}
+    .r-day.active small{color:rgba(255,255,255,.8);}
+    .reschedule-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+    .r-slot{border:1px solid var(--line);border-radius:11px;padding:9px;text-align:center;font-weight:700;cursor:pointer;font-size:.88rem;transition:.15s;}
+    .r-slot.active{background:var(--purple);color:#fff;border-color:transparent;}
+
+    footer{text-align:center;padding:24px 20px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);}
+    footer a{color:var(--purple);text-decoration:none;font-weight:700;}
+
+    @media(max-width:1150px){
+      .hero-grid,.subgrid{grid-template-columns:1fr}
+      .span-8,.span-4,.span-7,.span-5,.span-12{grid-column:span 12}
+    }
+    @media(max-width:900px){
+      .kpis{grid-template-columns:repeat(2,1fr)}
+      .testimonials{grid-template-columns:1fr}
+      .head{flex-direction:column}
+    }
+    @media(max-width:760px){
+      .services,.days,.slots,.form-grid{grid-template-columns:1fr 1fr}
+      .proof{grid-template-columns:1fr}
+      .hero-shell{padding:22px}
+      .btn{width:100%}
+      .hero-cta{flex-direction:column;align-items:stretch}
+      .event{flex-direction:column}
+      .auto-row{align-items:flex-start}
+      .top-banner{flex-direction:column;text-align:center;}
+    }
+    @media(max-width:560px){
+      .hero{padding:14px 14px 8px}.wrap{padding:14px 14px 28px}
+      .top-banner{font-size:.84rem;padding:10px 14px}
+      .hero h1{font-size:clamp(1.8rem,9vw,2.4rem)}
+      .kpis,.services,.days,.slots,.form-grid{grid-template-columns:1fr}
+      .card{padding:18px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BANNER -->
+  <div class="top-banner">
+    <div class="top-banner-left">Demo comercial de <strong>Emporium IA</strong> &middot; Agente de Administraci&oacute;n y Procesos Internos para Despachos de Abogados &mdash; <em>Demo interactiva, no producto final.</em></div>
+    <div class="top-banner-right"><a href="mailto:contacto@emporium-ia.es">Quiero esto para mi despacho &rarr;</a></div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-shell">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">&#x2696;&#xFE0F; Agente de administraci&oacute;n para despachos</div>
+          <h1>Menos papeleo, menos citas perdidas. M&aacute;s tiempo para los casos.</h1>
+          <p>Esta demo muestra c&oacute;mo un despacho de abogados puede automatizar la recepci&oacute;n de clientes, recolecci&oacute;n de documentos, seguimiento de expedientes y recordatorios, sin cambiar sus herramientas actuales.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" id="heroDemo">Probar la demo ahora</button>
+            <button class="btn btn-ghost" id="heroChatBtn">Hablar con Lex (IA)</button>
+          </div>
+          <div class="hero-points">
+            <div>&check; Consultas cualificadas y agendadas autom&aacute;ticamente 24/7.</div>
+            <div>&check; Checklist de documentos enviado al cliente de forma instant&aacute;nea.</div>
+            <div>&check; Expediente creado en CRM y abogado notificado antes de cada reuni&oacute;n.</div>
+          </div>
+        </div>
+        <div class="proof">
+          <div class="proof-card"><strong>-65%</strong><span>Tiempo en tareas administrativas desde el primer mes</span></div>
+          <div class="proof-card"><strong>24/7</strong><span>Captaci&oacute;n activa de consultas, incluso fuera de horario</span></div>
+          <div class="proof-card"><strong>3x</strong><span>M&aacute;s velocidad en el onboarding de nuevos clientes</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="grid">
+
+      <!-- KPIs -->
+      <div class="card span-8">
+        <div class="head">
+          <div><h2>Panel del despacho</h2><p>Consultas, expedientes y automatizaciones activas.</p></div>
+          <div class="pill green">En vivo</div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><strong id="kpiConsultas">23</strong><span>Consultas esta semana</span></div>
+          <div class="kpi"><strong id="kpiExpedientes">8</strong><span>Expedientes abiertos</span></div>
+          <div class="kpi"><strong id="kpiDocs">94%</strong><span>Documentaci&oacute;n completa</span></div>
+          <div class="kpi"><strong id="kpiNuevos">4</strong><span>Nuevos clientes hoy</span></div>
+        </div>
+      </div>
+
+      <!-- CHAT LEX -->
+      <div class="card span-4" id="chatCard">
+        <div class="head">
+          <div><h3>Asistente Lex IA</h3><p>Atiende consultas jur&iacute;dicas en web o WhatsApp 24/7.</p></div>
+          <div class="pill purple">24/7</div>
+        </div>
+        <div class="chat" id="chatBox">
+          <div class="bubble bot">&#x2696;&#xFE0F; Hola, soy <strong>Lex</strong>, el asistente virtual del despacho. &iquest;En qu&eacute; puedo ayudarle hoy?</div>
+        </div>
+        <div class="chips" style="margin-top:10px;" id="chatChips">
+          <button class="chip" data-type="Derecho laboral">&#x1F4BC; Laboral</button>
+          <button class="chip" data-type="Derecho civil">&#x1F3E0; Civil</button>
+          <button class="chip" data-type="Derecho penal">&#x1F46E; Penal</button>
+          <button class="chip" data-type="Derecho mercantil">&#x1F4CA; Mercantil</button>
+          <button class="chip" data-q="precio">&#x1F4AC; Honorarios</button>
+          <button class="chip" data-q="horario">&nbsp;&#x1F550; Horario</button>
+        </div>
+        <div class="chat-input-row" id="chatInputRow" style="display:none;">
+          <input id="chatUserInput" placeholder="Escribe tu consulta..." />
+          <button id="chatSendBtn">&rarr;</button>
+        </div>
+      </div>
+
+      <!-- DEMO INTERACTIVA -->
+      <div class="card span-7" id="demoSection">
+        <div class="head">
+          <div><h3>Demo interactiva &mdash; Nueva consulta</h3><p>Selecciona &aacute;rea, fecha, hora y completa los datos del cliente.</p></div>
+          <div class="pill amber">Interactivo</div>
+        </div>
+        <div class="subgrid">
+          <div>
+            <div class="services" id="services">
+              <div class="service active" data-service="Derecho laboral" data-min="45 min" data-price="Consulta inicial"><h4>&#x1F4BC; Derecho laboral</h4><div class="meta"><span>45 min</span><span>Consulta inicial</span></div></div>
+              <div class="service" data-service="Derecho civil" data-min="60 min" data-price="Consulta inicial"><h4>&#x1F3E0; Derecho civil</h4><div class="meta"><span>60 min</span><span>Consulta inicial</span></div></div>
+              <div class="service" data-service="Derecho penal" data-min="45 min" data-price="Consulta inicial"><h4>&#x1F46E; Derecho penal</h4><div class="meta"><span>45 min</span><span>Consulta inicial</span></div></div>
+              <div class="service" data-service="Derecho mercantil" data-min="60 min" data-price="Consulta inicial"><h4>&#x1F4CA; Derecho mercantil</h4><div class="meta"><span>60 min</span><span>Consulta inicial</span></div></div>
+            </div>
+            <div class="days" id="days"></div>
+            <div class="slots" id="slots"></div>
+            <div class="form-grid">
+              <div><label>Abogado asignado</label><select id="doctor"><option>Primera disponible</option><option>Letrada Ana M. Vega</option><option>Letrado Carlos Ruiz</option></select></div>
+              <div><label>Canal de confirmaci&oacute;n</label><select id="channel"><option>WhatsApp</option><option>Email</option><option>SMS</option></select></div>
+              <div><label>Nombre completo</label><input id="name" placeholder="Ej. Marcos S&aacute;nchez" /></div>
+              <div><label>Tel&eacute;fono</label><input id="phone" placeholder="Ej. 612 345 678" /></div>
+              <div><label>Email</label><input id="email" type="email" placeholder="cliente@email.com" /></div>
+              <div><label>Urgencia</label><select id="insurance"><option>Normal</option><option>Preferente</option><option>Urgente</option></select></div>
+              <div class="full"><label>Descripci&oacute;n breve del caso</label><textarea id="notes" rows="3" placeholder="Ej. despido improcedente, reclamaci&oacute;n de cantidad, revisi&oacute;n contrato..."></textarea></div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
+              <button class="btn btn-primary" id="bookNow">Crear expediente</button>
+              <button class="btn btn-white" id="loadDemo">Cargar caso demo</button>
+            </div>
+          </div>
+          <div class="summary">
+            <div>
+              <small>Progreso del formulario</small>
+              <h3 style="margin:6px 0 10px;font-size:1.15rem;">Expediente inteligente</h3>
+              <div class="progress"><div id="progressBar"></div></div>
+            </div>
+            <div class="summary-box"><small>&Aacute;rea jur&iacute;dica</small><div id="sumService">Derecho laboral</div></div>
+            <div class="summary-box"><small>Duraci&oacute;n / tipo</small><div id="sumMeta">45 min &middot; Consulta inicial</div></div>
+            <div class="summary-box"><small>Fecha y hora</small><div id="sumDate">Selecciona d&iacute;a y hora</div></div>
+            <div class="summary-box"><small>Cliente</small><div id="sumPatient">Pendiente de completar</div></div>
+            <div class="summary-box"><small>Automatizaciones activas</small><div id="sumAuto">Confirmaci&oacute;n, checklist de docs y alta en CRM.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGENDA + AUTOMATIZACIONES -->
+      <div class="card span-5">
+        <div class="head">
+          <div><h3>Agenda del despacho</h3><p>Reuniones activas con gesti&oacute;n en tiempo real.</p></div>
+          <div class="pill green">Hoy</div>
+        </div>
+        <div class="stack" style="margin-bottom:14px;">
+          <div class="auto-row"><span>&#x2705; Confirmaci&oacute;n autom&aacute;tica al cliente</span><div class="switch on" id="sw1"></div></div>
+          <div class="auto-row"><span>&#x1F4C2; Checklist de documentos</span><div class="switch on" id="sw2"></div></div>
+          <div class="auto-row"><span>&#x1F514; Recordatorio 24h antes</span><div class="switch on" id="sw3"></div></div>
+          <div class="auto-row"><span>&#x1F4CA; Alta autom&aacute;tica en CRM</span><div class="switch on" id="sw4"></div></div>
+          <div class="auto-row"><span>&#x1F4B3; Factura al cerrar expediente</span><div class="switch" id="sw5"></div></div>
+        </div>
+        <div class="stack" id="timeline">
+          <div class="event" id="ev1">
+            <div>
+              <strong>09:30 &middot; Isabel Castro</strong><br>
+              Derecho laboral &middot; Letrada Ana M. Vega<br>
+              <span class="status ok">Confirmada</span>
+            </div>
+            <div class="event-actions">
+              <button class="btn btn-sm btn-white" onclick="openDocs('ev1','Isabel Castro')">&#x1F4C2; Docs</button>
+              <button class="btn btn-sm btn-white" onclick="openReschedule('ev1','Isabel Castro')">Reagendar</button>
+              <button class="btn btn-sm btn-danger" onclick="cancelEvent('ev1')">Cancelar</button>
+            </div>
+          </div>
+          <div class="event" id="ev2">
+            <div>
+              <strong>11:00 &middot; Roberto N&uacute;&ntilde;ez</strong><br>
+              Derecho mercantil &middot; Letrado Carlos Ruiz<br>
+              <span class="status docs-status">Docs pendientes</span>
+            </div>
+            <div class="event-actions">
+              <button class="btn btn-sm btn-white" onclick="openDocs('ev2','Roberto N&uacute;&ntilde;ez')">&#x1F4C2; Docs</button>
+              <button class="btn btn-sm btn-white" onclick="openReschedule('ev2','Roberto N&uacute;&ntilde;ez')">Reagendar</button>
+              <button class="btn btn-sm btn-danger" onclick="cancelEvent('ev2')">Cancelar</button>
+            </div>
+          </div>
+          <div class="event" id="ev3">
+            <div>
+              <strong>16:30 &middot; Carmen Flores</strong><br>
+              Derecho civil &middot; Primera disponible<br>
+              <span class="status urgent">Urgente</span>
+            </div>
+            <div class="event-actions">
+              <button class="btn btn-sm btn-white" onclick="openDocs('ev3','Carmen Flores')">&#x1F4C2; Docs</button>
+              <button class="btn btn-sm btn-white" onclick="openReschedule('ev3','Carmen Flores')">Reagendar</button>
+              <button class="btn btn-sm btn-danger" onclick="cancelEvent('ev3')">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLUJO DE AUTOMATIZACIÓN -->
+      <div class="card span-7">
+        <div class="head">
+          <div><h3>C&oacute;mo funciona el agente</h3><p>El flujo completo desde el primer contacto hasta el cierre del caso.</p></div>
+          <div class="pill purple">Flujo IA</div>
+        </div>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-num">1</div><div><strong>&#x1F4E9; Cliente contacta por WhatsApp, web o email</strong><div class="flow-text" style="color:var(--muted);font-size:.9rem;margin-top:4px;">El agente responde al instante, recoge tipo de consulta, urgencia y datos de contacto &mdash; incluso a las 11 de la noche.</div></div></div>
+          <div class="flow-arrow">&darr;</div>
+          <div class="flow-step"><div class="flow-num">2</div><div><strong>&#x1F5C2;&#xFE0F; Clasifica el caso y env&iacute;a checklist de documentos</strong><div class="flow-text" style="color:var(--muted);font-size:.9rem;margin-top:4px;">La IA detecta el &aacute;rea jur&iacute;dica y env&iacute;a autom&aacute;ticamente la lista de documentos necesarios al cliente por WhatsApp o email.</div></div></div>
+          <div class="flow-arrow">&darr;</div>
+          <div class="flow-step"><div class="flow-num">3</div><div><strong>&#x1F4C5; Agenda la reuni&oacute;n y crea el expediente</strong><div class="flow-text" style="color:var(--muted);font-size:.9rem;margin-top:4px;">El cliente elige fecha y hora. El sistema crea el expediente en el CRM, asigna el abogado y bloquea el calendario autom&aacute;ticamente.</div></div></div>
+          <div class="flow-arrow">&darr;</div>
+          <div class="flow-step"><div class="flow-num">4</div><div><strong>&#x1F514; Recordatorios y seguimiento autom&aacute;tico</strong><div class="flow-text" style="color:var(--muted);font-size:.9rem;margin-top:4px;">Avisos de cita 24h antes, seguimiento de documentos pendientes y notificaci&oacute;n al abogado con el resumen del caso.</div></div></div>
+          <div class="flow-arrow">&darr;</div>
+          <div class="flow-step flow-step-final"><div class="flow-num">5</div><div><strong style="color:#fff;">&#x2705; Todo registrado, nada gestionado a mano</strong><div class="flow-text" style="color:rgba(255,255,255,.78);font-size:.9rem;margin-top:4px;">Historial del cliente actualizado, tareas asignadas al equipo y factura generada autom&aacute;ticamente al cerrar el expediente.</div></div></div>
+        </div>
+      </div>
+
+      <!-- CHECKLIST DE DOCUMENTOS -->
+      <div class="card span-5">
+        <div class="head">
+          <div><h3>Checklist de documentos</h3><p>El sistema solicita y rastrea cada documento pendiente.</p></div>
+          <div class="pill amber">Simulaci&oacute;n</div>
+        </div>
+        <p style="color:var(--muted);font-size:.9rem;margin:0 0 14px;">Caso: <strong id="checkCaseName">Derecho laboral &middot; Nueva consulta</strong></p>
+        <div class="checklist" id="checklist">
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>DNI o NIE del cliente</span></div>
+          <div class="check-item checked" onclick="toggleCheck(this)"><div class="check-box">&#x2714;</div><span>Contrato de trabajo</span></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>N&oacute;minas de los &uacute;ltimos 3 meses</span></div>
+          <div class="check-item checked" onclick="toggleCheck(this)"><div class="check-box">&#x2714;</div><span>Carta de despido o comunicado</span></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Partes de baja m&eacute;dica (si aplica)</span></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Vida laboral actualizada</span></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px;width:100%;" onclick="sendDocReminder()">&#x1F4E8; Enviar recordatorio autom&aacute;tico</button>
+      </div>
+
+      <!-- BENEFICIOS -->
+      <div class="card span-8">
+        <div class="head">
+          <div><h3>Beneficios clave</h3><p>Impacto directo desde el primer d&iacute;a de uso.</p></div>
+        </div>
+        <div class="services">
+          <div class="service" style="cursor:default;"><h4>&#x23F1;&#xFE0F; Ahorre hasta 3h diarias</h4><div class="meta"><span>Sin perseguir documentos</span><span>Operativo</span></div></div>
+          <div class="service" style="cursor:default;"><h4>&#x1F4B0; Cero consultas perdidas</h4><div class="meta"><span>Captaci&oacute;n 24/7</span><span>Comercial</span></div></div>
+          <div class="service" style="cursor:default;"><h4>&#x1F4C2; Documentaci&oacute;n siempre completa</h4><div class="meta"><span>Checklist autom&aacute;tico</span><span>Calidad</span></div></div>
+          <div class="service" style="cursor:default;"><h4>&#x1F4C8; Onboarding 3x m&aacute;s r&aacute;pido</h4><div class="meta"><span>Formulario inteligente</span><span>Eficiencia</span></div></div>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="card span-4">
+        <div class="head">
+          <div><h3>Preguntas frecuentes</h3></div>
+        </div>
+        <div class="stack">
+          <div class="faq-item"><h4>&#x1F512; &iquest;Es seguro para la confidencialidad?</h4><p>S&iacute;. Cumple RGPD. Los datos nunca salen de las herramientas que usted aprueba.</p></div>
+          <div class="faq-item"><h4>&#x1F527; &iquest;Se integra con nuestro gestor?</h4><p>S&iacute;. Conecta con cualquier CRM, email o calendario sin cambiar nada.</p></div>
+          <div class="faq-item"><h4>&#x1F9EA; &iquest;Podemos hacer un piloto?</h4><p>S&iacute;. Empezamos con una versi&oacute;n acotada y escalamos seg&uacute;n resultados.</p></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    Demo desarrollada por <a href="mailto:contacto@emporium-ia.es">Emporium IA</a> &middot; &iquest;Quieres esto para tu despacho? <a href="mailto:contacto@emporium-ia.es">contacto@emporium-ia.es</a> &middot; <a href="tel:+34604380891">+34 604 380 891</a>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- MODAL: CONFIRMACIÓN EXPEDIENTE -->
+  <div class="modal-overlay" id="modalConfirm">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modalConfirm')">&#x2715;</button>
+      <h2 style="margin:0 0 6px;font-size:1.3rem;">Creando expediente&hellip;</h2>
+      <p style="color:var(--muted);margin:0 0 4px;font-size:.94rem;">As&iacute; funciona el flujo automatizado en tiempo real.</p>
+      <div class="steps" id="confirmSteps">
+        <div class="step" id="step1"><span class="step-icon">&#x1F4CB;</span><div class="step-text"><strong>Validando datos del cliente</strong>Nombre, tel&eacute;fono y &aacute;rea jur&iacute;dica seleccionada.</div><span class="step-check">&#x2705;</span></div>
+        <div class="step" id="step2"><span class="step-icon">&#x1F4C5;</span><div class="step-text"><strong>Bloqueando agenda del abogado</strong>Reservando <span id="stepSlotText">el horario seleccionado</span>.</div><span class="step-check">&#x2705;</span></div>
+        <div class="step" id="step3"><span class="step-icon">&#x1F4C2;</span><div class="step-text"><strong>Enviando checklist de documentos</strong>Lista personalizada por <span id="stepChannelText">WhatsApp</span> al cliente.</div><span class="step-check">&#x2705;</span></div>
+        <div class="step" id="step4"><span class="step-icon">&#x1F514;</span><div class="step-text"><strong>Programando recordatorio 24h antes</strong>El cliente recibir&aacute; un aviso autom&aacute;tico de la reuni&oacute;n.</div><span class="step-check">&#x2705;</span></div>
+        <div class="step" id="step5"><span class="step-icon">&#x1F4CA;</span><div class="step-text"><strong>Alta del expediente en CRM</strong>Ficha del cliente creada y abogado notificado autom&aacute;ticamente.</div><span class="step-check">&#x2705;</span></div>
+      </div>
+      <div id="confirmResult" style="display:none;text-align:center;padding:16px 0 4px;">
+        <div style="font-size:2.5rem;margin-bottom:8px;">&#x1F4BC;</div>
+        <h3 style="margin:0 0 6px;color:#0d8f63;">&#x00A1;Expediente creado!</h3>
+        <p style="color:var(--muted);margin:0 0 16px;font-size:.94rem;">El cliente ha recibido la confirmaci&oacute;n y el checklist de documentos. El abogado tiene la cita en agenda.</p>
+        <button class="btn btn-green" onclick="openWAModal()">Ver confirmaci&oacute;n por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WHATSAPP -->
+  <div class="modal-overlay" id="modalWA">
+    <div class="modal" style="max-width:380px;padding:20px;">
+      <button class="modal-close" onclick="closeModal('modalWA')">&#x2715;</button>
+      <p style="margin:0 0 12px;font-size:.88rem;color:var(--muted);text-align:center;">As&iacute; ver&iacute;a el cliente la confirmaci&oacute;n en WhatsApp</p>
+      <div class="wa-phone">
+        <div class="wa-bar">
+          <div class="wa-avatar">&#x2696;&#xFE0F;</div>
+          <div class="wa-bar-info">
+            <strong>Despacho Demo &middot; Emporium IA</strong>
+            <small>En l&iacute;nea</small>
+          </div>
+        </div>
+        <div class="wa-msgs" id="waMsgs"></div>
+        <div class="wa-input">
+          <div class="wa-input-field">Escribe un mensaje</div>
+          <div class="wa-send">&#x27A4;</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:14px;">
+        <button class="btn btn-green btn-sm" onclick="closeModal('modalWA');closeModal('modalConfirm');showToast('&#x2705; Demo completada. &#x00A1;As&iacute; funciona el agente en tiempo real!');">Entendido, cerrar demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REAGENDAR -->
+  <div class="modal-overlay" id="modalReschedule">
+    <div class="modal" style="max-width:420px;">
+      <button class="modal-close" onclick="closeModal('modalReschedule')">&#x2715;</button>
+      <h3 style="margin:0 0 4px;">Reagendar reuni&oacute;n</h3>
+      <p style="color:var(--muted);margin:0 0 14px;font-size:.92rem;">Cliente: <strong id="reschedulePatient"></strong></p>
+      <label style="margin-bottom:8px;display:block;">Nuevo d&iacute;a</label>
+      <div class="reschedule-days" id="rDays"></div>
+      <label style="margin-bottom:8px;display:block;">Nueva hora</label>
+      <div class="reschedule-slots" id="rSlots"></div>
+      <button class="btn btn-primary" style="width:100%;" id="confirmReschedule">Confirmar reagendado</button>
+    </div>
+  </div>
+
+  <!-- MODAL: DOCUMENTOS -->
+  <div class="modal-overlay" id="modalDocs">
+    <div class="modal" style="max-width:460px;">
+      <button class="modal-close" onclick="closeModal('modalDocs')">&#x2715;</button>
+      <h3 style="margin:0 0 4px;">&#x1F4C2; Documentaci&oacute;n del expediente</h3>
+      <p style="color:var(--muted);margin:0 0 14px;font-size:.92rem;">Cliente: <strong id="docsPatient"></strong></p>
+      <div class="checklist" id="modalChecklist">
+        <div class="check-item checked" onclick="toggleCheck(this)"><div class="check-box">&#x2714;</div><span>DNI o NIE del cliente</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Contrato o acuerdo relacionado</span></div>
+        <div class="check-item checked" onclick="toggleCheck(this)"><div class="check-box">&#x2714;</div><span>Comunicaciones previas relevantes</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Documentaci&oacute;n complementaria</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Autorizaci&oacute;n de representaci&oacute;n firmada</span></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="closeModal('modalDocs');showToast('&#x1F4E8; Recordatorio de documentaci&oacute;n enviado al cliente autom&aacute;ticamente.');">Enviar recordatorio</button>
+        <button class="btn btn-white" style="flex:1;" onclick="closeModal('modalDocs');">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const $ = id => document.getElementById(id);
+  const toast = $('toast');
+  const showToast = msg => { toast.innerHTML=msg; toast.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>toast.classList.remove('show'),3400); };
+  const openModal = id => $(id).classList.add('open');
+  const closeModal = id => $(id).classList.remove('open');
+  const esDate = d => d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+
+  let selectedService = {name:'Derecho laboral',min:'45 min',price:'Consulta inicial'};
+  let selectedDate = '', selectedSlot = '';
+  let kpiConsultas=23, kpiNuevos=4, kpiExpedientes=8;
+
+  const slotMap = {
+    0:['09:30','10:30','12:00','16:00','17:00','18:30'],
+    1:['09:00','10:00','11:30','16:30','17:30','19:00'],
+    2:['09:15','10:15','11:00','12:30','16:00','18:00'],
+    3:['09:00','10:30','11:45','16:15','17:15','18:15'],
+    4:['09:00','10:00','11:30','16:00','17:00','18:00'],
+    5:['10:00','11:00','12:00','16:30','17:30','18:30'],
+    6:['09:00','10:00','11:00','15:30','16:30','17:30']
+  };
+
+  const renderDays = () => {
+    $('days').innerHTML='';
+    for(let i=0;i<7;i++){
+      const d=new Date(); d.setDate(d.getDate()+i+1);
+      const btn=document.createElement('button');
+      btn.className='day'+(i===0?' active':'');
+      btn.innerHTML=`<small>${d.toLocaleDateString('es-ES',{weekday:'short'})}</small><strong>${d.getDate()}</strong>`;
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.day').forEach(x=>x.classList.remove('active'));
+        btn.classList.add('active');
+        selectedDate=esDate(d);
+        renderSlots(i);
+        updateSummary();
+      });
+      $('days').appendChild(btn);
+      if(i===0) selectedDate=esDate(d);
+    }
+  };
+
+  const renderSlots = (di=0) => {
+    $('slots').innerHTML=''; selectedSlot='';
+    slotMap[di].forEach((time,idx)=>{
+      const b=document.createElement('button');
+      const dis=idx===2;
+      b.className='slot'+(dis?' disabled':'');
+      b.textContent=time;
+      if(!dis) b.addEventListener('click',()=>{
+        document.querySelectorAll('.slot').forEach(x=>x.classList.remove('selected'));
+        b.classList.add('selected');
+        selectedSlot=time;
+        updateSummary();
+      });
+      $('slots').appendChild(b);
+    });
+  };
+
+  const updateProgress = () => {
+    let p=20;
+    if(selectedDate) p=40;
+    if(selectedDate&&selectedSlot) p=60;
+    if(selectedDate&&selectedSlot&&$('name').value) p=80;
+    if(selectedDate&&selectedSlot&&$('name').value&&$('phone').value) p=100;
+    $('progressBar').style.width=p+'%';
+  };
+
+  const updateSummary = () => {
+    $('sumService').textContent=selectedService.name;
+    $('sumMeta').textContent=`${selectedService.min} · ${selectedService.price}`;
+    $('sumDate').textContent=selectedDate&&selectedSlot?`${selectedDate} · ${selectedSlot}`:'Selecciona día y hora';
+    $('sumPatient').textContent=$('name').value||$('phone').value?`${$('name').value||'Nombre pendiente'} · ${$('phone').value||'Tel. pendiente'}`:'Pendiente de completar';
+    $('sumAuto').textContent=`Confirmación por ${$('channel').value}, checklist de docs y alta en CRM.`;
+    $('checkCaseName').textContent=`${selectedService.name} · ${$('name').value||'Nueva consulta'}`;
+    updateProgress();
+  };
+
+  document.querySelectorAll('#services .service').forEach(card=>{
+    card.addEventListener('click',()=>{
+      document.querySelectorAll('#services .service').forEach(c=>c.classList.remove('active'));
+      card.classList.add('active');
+      selectedService={name:card.dataset.service,min:card.dataset.min,price:card.dataset.price};
+      updateSummary();
+    });
+  });
+
+  ['doctor','channel','name','phone','email','insurance','notes'].forEach(id=>{
+    const el=$(id);
+    if(el){ el.addEventListener('input',updateSummary); el.addEventListener('change',updateSummary); }
+  });
+
+  ['sw1','sw2','sw3','sw4','sw5'].forEach(id=>{
+    $(id).addEventListener('click',function(){
+      this.classList.toggle('on');
+      const label=this.closest('.auto-row').querySelector('span').textContent;
+      showToast(this.classList.contains('on')?`✅ "${label}" activado.`:`⏸️ "${label}" pausado.`);
+    });
+  });
+
+  $('loadDemo').addEventListener('click',()=>{
+    $('name').value='Roberto Sánchez';
+    $('phone').value='633 112 445';
+    $('email').value='roberto@demo.com';
+    $('insurance').value='Preferente';
+    $('doctor').value='Letrado Carlos Ruiz';
+    $('channel').value='WhatsApp';
+    $('notes').value='Despido improcedente tras 8 años en empresa. Solicita valoración y presupuesto.';
+    document.querySelectorAll('#services .service')[0].click();
+    document.querySelector('.day').click();
+    const valid=[...document.querySelectorAll('.slot:not(.disabled)')][3];
+    if(valid) valid.click();
+    updateSummary();
+    $('demoSection').scrollIntoView({behavior:'smooth',block:'start'});
+    showToast('📋 Caso demo cargado. Pulsa "Crear expediente" para ver el flujo completo.');
+  });
+
+  $('bookNow').addEventListener('click',()=>{
+    if(!$('name').value||!$('phone').value||!selectedDate||!selectedSlot){
+      showToast('⚠️ Completa nombre, teléfono, día y hora para simular la creación del expediente.');
+      return;
+    }
+    runConfirmationFlow();
+  });
+
+  const runConfirmationFlow = () => {
+    $('stepSlotText').textContent=`${selectedDate} · ${selectedSlot}`;
+    $('stepChannelText').textContent=$('channel').value;
+    ['step1','step2','step3','step4','step5'].forEach(id=>$(id).classList.remove('done','active'));
+    $('confirmResult').style.display='none';
+    openModal('modalConfirm');
+    const steps=['step1','step2','step3','step4','step5'];
+    let i=0;
+    const next=()=>{
+      if(i>0) $(steps[i-1]).classList.replace('active','done');
+      if(i<steps.length){ $(steps[i]).classList.add('active'); i++; setTimeout(next, i===3?900:650); }
+      else { setTimeout(()=>{ $('confirmResult').style.display='block'; addToTimeline(); bumpKPIs(); },400); }
+    };
+    setTimeout(next,300);
+  };
+
+  const addToTimeline = () => {
+    const row=document.createElement('div');
+    row.className='event';
+    const evId='ev_'+Date.now();
+    row.id=evId;
+    const nm=$('name').value;
+    row.innerHTML=`
+      <div>
+        <strong>${selectedSlot} · ${nm}</strong><br>
+        ${selectedService.name} · ${$('doctor').value}<br>
+        <span class="status ok">Nuevo expediente</span>
+      </div>
+      <div class="event-actions">
+        <button class="btn btn-sm btn-white" onclick="openDocs('${evId}','${nm}')">📂 Docs</button>
+        <button class="btn btn-sm btn-white" onclick="openReschedule('${evId}','${nm}')">Reagendar</button>
+        <button class="btn btn-sm btn-danger" onclick="cancelEvent('${evId}')">Cancelar</button>
+      </div>`;
+    $('timeline').prepend(row);
+  };
+
+  const bumpKPIs = () => {
+    kpiConsultas++; kpiNuevos++; kpiExpedientes++;
+    [['kpiConsultas',kpiConsultas],['kpiNuevos',kpiNuevos],['kpiExpedientes',kpiExpedientes]].forEach(([id,val])=>{
+      const el=$(id); el.textContent=val;
+      el.closest('.kpi').classList.add('bump');
+      setTimeout(()=>el.closest('.kpi').classList.remove('bump'),600);
+    });
+  };
+
+  const openWAModal = () => {
+    closeModal('modalConfirm');
+    $('waMsgs').innerHTML='';
+    const docs=['DNI o NIE','Contrato de trabajo','Nóminas últimos 3 meses','Carta de despido'].join('\n• ');
+    const msgs=[
+      {sent:false, text:`✅ *Consulta confirmada*\n\nHola ${$('name').value||'cliente'} 👋\n\nSu cita en *Despacho Demo · Emporium IA* ha sido confirmada:\n\n📅 *Fecha:* ${selectedDate}\n⏰ *Hora:* ${selectedSlot}\n⚖️ *Área:* ${selectedService.name}\n👨‍💼 *Letrado:* ${$('doctor').value}\n\n📂 *Documentos necesarios:*\n• ${docs}\n\nLe recordaremos 24h antes. ¡Hasta pronto!`, delay:400},
+      {sent:true, text:'Perfecto, muchas gracias. ¿Cómo le envío los documentos?', delay:1800},
+      {sent:false, text:'Puede enviárnoslos respondiendo a este mensaje o por email a contacto@emporium-ia.es. ¡Hasta el día de la cita! ⚖️', delay:2900},
+    ];
+    openModal('modalWA');
+    msgs.forEach(({sent,text,delay})=>{
+      setTimeout(()=>{
+        const div=document.createElement('div');
+        div.className='wa-msg'+(sent?' sent':'');
+        div.innerHTML=text.replace(/\n/g,'<br>').replace(/\*(.*?)\*/g,'<strong>$1</strong>')+`<small>${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</small>`;
+        $('waMsgs').appendChild(div);
+        $('waMsgs').scrollTop=$('waMsgs').scrollHeight;
+      },delay);
+    });
+  };
+
+  window.cancelEvent = id => {
+    const ev=$(id); if(!ev) return;
+    const name=ev.querySelector('strong').textContent;
+    if(confirm(`¿Cancelar la cita de ${name}?`)){
+      ev.querySelectorAll('.status').forEach(s=>{ s.className='status cancelled'; s.textContent='Cancelada'; });
+      ev.querySelector('.event-actions').innerHTML='<span style="font-size:.85rem;color:var(--muted);">Cita cancelada</span>';
+      showToast(`❌ Cita de ${name} cancelada. Se enviará aviso automático al cliente.`);
+    }
+  };
+
+  window.openDocs = (evId, patientName) => {
+    $('docsPatient').textContent=patientName;
+    document.querySelectorAll('#modalChecklist .check-item').forEach((item,i)=>{
+      item.classList.toggle('checked', i===0||i===2);
+      item.querySelector('.check-box').innerHTML=item.classList.contains('checked')?'✔':'';
+    });
+    openModal('modalDocs');
+  };
+
+  window.toggleCheck = item => {
+    item.classList.toggle('checked');
+    item.querySelector('.check-box').innerHTML=item.classList.contains('checked')?'✔':'';
+    const total=item.closest('.checklist').querySelectorAll('.check-item').length;
+    const done=item.closest('.checklist').querySelectorAll('.check-item.checked').length;
+    showToast(`📂 ${done}/${total} documentos completados.`);
+  };
+
+  window.sendDocReminder = () => {
+    const total=$('#checklist .check-item').length;
+    const done=$('#checklist .check-item.checked').length;
+    const pending=total-done;
+    if(pending===0){ showToast('✅ Toda la documentación está completa. No es necesario enviar recordatorio.'); return; }
+    showToast(`📨 Recordatorio enviado al cliente. Faltan ${pending} documento${pending>1?'s':''} por entregar.`);
+  };
+
+  let currentRescheduleId='';
+  window.openReschedule = (evId, patientName) => {
+    currentRescheduleId=evId;
+    $('reschedulePatient').textContent=patientName;
+    $('rDays').innerHTML='';
+    for(let i=0;i<8;i++){
+      const d=new Date(); d.setDate(d.getDate()+i+1);
+      const btn=document.createElement('div');
+      btn.className='r-day'+(i===0?' active':'');
+      btn.innerHTML=`<small>${d.toLocaleDateString('es-ES',{weekday:'short'})}</small><strong>${d.getDate()}</strong>`;
+      btn.addEventListener('click',()=>{ document.querySelectorAll('.r-day').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); });
+      $('rDays').appendChild(btn);
+    }
+    $('rSlots').innerHTML='';
+    ['09:30','10:30','12:00','16:00','17:30','18:00'].forEach((t,i)=>{
+      const b=document.createElement('div');
+      b.className='r-slot'+(i===0?' active':'');
+      b.textContent=t;
+      b.addEventListener('click',()=>{ document.querySelectorAll('.r-slot').forEach(x=>x.classList.remove('active')); b.classList.add('active'); });
+      $('rSlots').appendChild(b);
+    });
+    openModal('modalReschedule');
+  };
+
+  $('confirmReschedule').addEventListener('click',()=>{
+    const newDay=$('rDays').querySelector('.active strong').textContent;
+    const newSlot=$('rSlots').querySelector('.active').textContent;
+    const ev=$(currentRescheduleId);
+    if(ev){
+      const strong=ev.querySelector('strong');
+      const parts=strong.textContent.split('·');
+      strong.textContent=`${newSlot} · ${parts.slice(1).join('·')}`;
+      ev.querySelectorAll('.status').forEach(s=>{ s.className='status ok'; s.textContent='Reagendada'; });
+    }
+    closeModal('modalReschedule');
+    showToast(`📅 Reunión reagendada al día ${newDay} a las ${newSlot}. Notificación enviada al cliente.`);
+  });
+
+  // CHAT LEX
+  const chatBox=$('chatBox');
+  let chatStep='init', chatService='';
+
+  const addMsg=(text,type='bot',delay=0)=>{
+    setTimeout(()=>{
+      if(type==='bot'){
+        const t=document.createElement('div'); t.className='typing'; t.innerHTML='<span></span><span></span><span></span>';
+        chatBox.appendChild(t); chatBox.scrollTop=chatBox.scrollHeight;
+        setTimeout(()=>{
+          t.remove();
+          const b=document.createElement('div'); b.className='bubble bot'; b.innerHTML=text;
+          chatBox.appendChild(b); chatBox.scrollTop=chatBox.scrollHeight;
+        },700);
+      } else {
+        const b=document.createElement('div'); b.className='bubble user'; b.textContent=text;
+        chatBox.appendChild(b); chatBox.scrollTop=chatBox.scrollHeight;
+      }
+    },delay);
+  };
+
+  const lexResponses={
+    'precio':'💬 Los honorarios dependen del tipo de caso y su complejidad. En una primera consulta le damos una valoración sin compromiso. ¿Le agendamos?',
+    'horario':'🕐 Atendemos de lunes a viernes de 9:00 a 19:00. También puede contactarnos por WhatsApp fuera de horario y le respondemos el siguiente día hábil.',
+    'default':'Entendido ⚖️ Puedo ayudarle a solicitar una primera consulta con nuestro equipo. ¿Cuál es el área jurídica de su caso?'
+  };
+
+  document.querySelectorAll('#chatChips .chip').forEach(chip=>{
+    chip.addEventListener('click',()=>{
+      document.querySelectorAll('#chatChips .chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      const type=chip.dataset.type, q=chip.dataset.q;
+      if(type){
+        addMsg(`Necesito asesoramiento en: ${type}`,'user');
+        chatService=type;
+        addMsg(`Perfecto ⚖️ Para casos de <strong>${type}</strong> podemos organizar una primera consulta esta semana. ¿Me indica su nombre para buscar disponibilidad?`,'bot',200);
+        $('chatInputRow').style.display='flex';
+        $('chatChips').style.display='none';
+        chatStep='askName';
+        document.querySelectorAll('#services .service').forEach(s=>{ if(s.dataset.service===type) s.click(); });
+      } else if(q){
+        addMsg(chip.textContent,'user');
+        addMsg(lexResponses[q]||lexResponses['default'],'bot',200);
+      }
+    });
+  });
+
+  $('chatSendBtn').addEventListener('click',sendChatMsg);
+  $('chatUserInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendChatMsg(); });
+
+  function sendChatMsg(){
+    const val=$('chatUserInput').value.trim(); if(!val) return;
+    addMsg(val,'user'); $('chatUserInput').value='';
+    if(chatStep==='askName'){
+      addMsg(`Perfecto, <strong>${val}</strong>. ¿Y su teléfono para enviarle la confirmación por ${$('channel').value}?`,'bot',300);
+      $('name').value=val; updateSummary(); chatStep='askPhone';
+    } else if(chatStep==='askPhone'){
+      addMsg(`Anotado 📱 He preparado su consulta de <strong>${chatService}</strong>. Seleccione día y hora en el formulario de abajo. Le enviaremos la confirmación y el checklist de documentos al instante. ✅`,'bot',300);
+      $('phone').value=val; updateSummary(); chatStep='done';
+      setTimeout(()=>{ $('demoSection').scrollIntoView({behavior:'smooth',block:'start'}); },1200);
+    } else {
+      const lower=val.toLowerCase();
+      if(lower.includes('precio')||lower.includes('honorario')||lower.includes('cuesta')) addMsg(lexResponses['precio'],'bot',300);
+      else if(lower.includes('horario')||lower.includes('hora')) addMsg(lexResponses['horario'],'bot',300);
+      else addMsg(lexResponses['default'],'bot',300);
+    }
+  }
+
+  $('heroDemo').addEventListener('click',()=>{ $('demoSection').scrollIntoView({behavior:'smooth',block:'start'}); });
+  $('heroChatBtn').addEventListener('click',()=>{ $('chatCard').scrollIntoView({behavior:'smooth',block:'start'}); });
+
+  renderDays();
+  renderSlots();
+  updateSummary();
+
+  document.querySelectorAll('.modal-overlay').forEach(ov=>{
+    ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('open'); });
+  });
+  </script>
+</body>
+</html>
